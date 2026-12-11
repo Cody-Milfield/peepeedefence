@@ -2,11 +2,13 @@
 // @name         peepeedef
 // @description  Showing how much ready to send defence army ye have in yer villages to help other tribal members
 // @namespace    tw2-peepeedef
-// @version      1.6.10
+// @version      1.7.0
 // @match        https://*.tribalwars2.com/game.php*
 // @match        https://*.tribalwars2.com/*
 // @run-at       document-start
 // @grant        unsafeWindow
+// @grant        GM_xmlhttpRequest
+// @connect      discord.com
 // @homepageURL  https://github.com/Cody-Milfield/peepeedefence
 // @supportURL   https://github.com/Cody-Milfield/peepeedefence/issues
 // @updateURL    https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/Peepeedef.user.js
@@ -14,9 +16,9 @@
 // ==/UserScript==
 
 /*!
- * Peepeedefence v1.6.10
+ * Peepeedefence v1.7.0
  * Mon, 07 Dec 2026 18:40 Cet
- * Developed by Cody Milfield
+ * Developed by Alternate
  *
  * This work is free. You can redistribute it and/or modify it under the
  * terms of the Do What The Fuck You Want To Public License, Version 2,
@@ -101,7 +103,9 @@
         sortBy: 'provisions_desc',
         reportTitle: 'RAPORT OBRONNY - STAN WOJSK DEF',
         reportIncludeVillageList: true,
-        reportOnlyFullPacks: false
+        reportOnlyFullPacks: false,
+        discordWebhookUrl: '',
+        discordEnabled: false
     };
 
     const state = {
@@ -114,6 +118,9 @@
         scanMeta: { villages: null, wojo: null, academy: null },
         freeProvisionsByVillage: {},
         services: null,
+        discordMonitorTimer: null,
+        discordPollInProgress: false,
+        discordBaselineReady: false,
         ui: {
             launcher: null,
             window: null,
@@ -163,7 +170,7 @@
     function loadActiveTab() {
         try {
             const saved = localStorage.getItem(ACTIVE_TAB_KEY);
-            if (saved && ['summary', 'villages', 'wojo', 'academy', 'settings', 'authors', 'report'].includes(saved)) {
+            if (saved && ['summary', 'villages', 'wojo', 'academy', 'settings', 'authors', 'report', 'discord'].includes(saved)) {
                 return saved;
             }
         } catch (err) {
@@ -281,6 +288,7 @@
             $rootScope,
             eventTypeProvider,
             transferredSharedDataService: safeGet('transferredSharedDataService'),
+            overviewService: safeGet('overviewService'),
             villageService: safeGet('villageService'),
             armyService: safeGet('armyService'),
             socketService: safeGet('socketService'),
@@ -1342,6 +1350,7 @@
                     <button type="button" class="tw2-def-tab tab" data-tab="settings">Ustawienia</button>
                     <button type="button" class="tw2-def-tab tab" data-tab="authors">Autorzy</button>
                     <button type="button" class="tw2-def-tab tab" data-tab="report">Raport</button>
+                    <button type="button" class="tw2-def-tab tab" data-tab="discord">Discord DEF</button>
                 </div>
                 <div class="tw2-def-body">
                     <div class="tw2-def-panel" data-panel="summary"></div>
@@ -1351,6 +1360,7 @@
                     <div class="tw2-def-panel" data-panel="settings"></div>
                     <div class="tw2-def-panel" data-panel="authors"></div>
                     <div class="tw2-def-panel" data-panel="report"></div>
+                    <div class="tw2-def-panel" data-panel="discord"></div>
                 </div>
                 </div>
             `;
@@ -1413,7 +1423,8 @@
             academy: win.querySelector('[data-tab="academy"]'),
             settings: win.querySelector('[data-tab="settings"]'),
             authors: win.querySelector('[data-tab="authors"]'),
-            report: win.querySelector('[data-tab="report"]')
+            report: win.querySelector('[data-tab="report"]'),
+            discord: win.querySelector('[data-tab="discord"]')
         };
         state.ui.panels = {
             summary: win.querySelector('[data-panel="summary"]'),
@@ -1422,7 +1433,8 @@
             academy: win.querySelector('[data-panel="academy"]'),
             settings: win.querySelector('[data-panel="settings"]'),
             authors: win.querySelector('[data-panel="authors"]'),
-            report: win.querySelector('[data-panel="report"]')
+            report: win.querySelector('[data-panel="report"]'),
+            discord: win.querySelector('[data-panel="discord"]')
         };
 
         switchTab(state.activeTab, false);
@@ -1473,7 +1485,7 @@
     }
 
     function switchTab(tabKey, shouldRender = true) {
-        if (!['summary', 'villages', 'wojo', 'academy', 'settings', 'authors', 'report'].includes(tabKey)) {
+        if (!['summary', 'villages', 'wojo', 'academy', 'settings', 'authors', 'report', 'discord'].includes(tabKey)) {
             tabKey = 'summary';
         }
         saveActiveTab(tabKey);
@@ -1510,6 +1522,7 @@
         renderSettingsPanel();
         renderAuthorsPanel();
         renderReportPanel(agg);
+        renderDiscordPanel();
         updateLauncherBadge();
     }
 
@@ -2010,6 +2023,219 @@
         }
     }
 
+
+    const DISCORD_SEEN_KEY = 'tw2_defowiec_discord_seen_v1';
+
+    function isValidDiscordWebhook(value) {
+        try {
+            const url = new URL(String(value || '').trim());
+            return url.protocol === 'https:'
+                && (url.hostname === 'discord.com' || url.hostname === 'discordapp.com')
+                && /^\/api\/webhooks\/\d+\/[A-Za-z0-9._-]+\/?$/.test(url.pathname);
+        } catch (e) { return false; }
+    }
+
+    function getDiscordSeenIds() {
+        try {
+            const value = JSON.parse(localStorage.getItem(DISCORD_SEEN_KEY) || '[]');
+            return Array.isArray(value) ? value.map(String) : [];
+        } catch (e) { return []; }
+    }
+
+    function saveDiscordSeenIds(ids) {
+        try { localStorage.setItem(DISCORD_SEEN_KEY, JSON.stringify(ids.slice(-250))); } catch (e) { }
+    }
+
+    function sendDiscordPayload(payload, callback) {
+        const webhook = String(state.settings.discordWebhookUrl || '').trim();
+        if (!isValidDiscordWebhook(webhook)) {
+            callback?.(false, 'Nieprawidłowy adres webhooka Discord.');
+            return;
+        }
+        if (typeof GM_xmlhttpRequest !== 'function') {
+            callback?.(false, 'Brak GM_xmlhttpRequest. Sprawdź Violentmonkey i uprawnienia skryptu.');
+            return;
+        }
+        GM_xmlhttpRequest({
+            method: 'POST',
+            url: webhook,
+            headers: { 'Content-Type': 'application/json' },
+            data: JSON.stringify(payload),
+            timeout: 15000,
+            onload: (response) => {
+                if (response.status >= 200 && response.status < 300) callback?.(true, 'Wysłano.');
+                else callback?.(false, `Discord zwrócił HTTP ${response.status}.`);
+            },
+            onerror: () => callback?.(false, 'Nie udało się połączyć z Discordem.'),
+            ontimeout: () => callback?.(false, 'Przekroczono czas oczekiwania na Discord.')
+        });
+    }
+
+    function commandVillage(command, prefix) {
+        return command?.[prefix === 'origin' ? 'originVillage' : 'targetVillage'];
+    }
+
+    function commandCoords(command, prefix) {
+        const village = commandVillage(command, prefix);
+        const x = village?.x ?? command?.[`${prefix}_x`];
+        const y = village?.y ?? command?.[`${prefix}_y`];
+        return x !== undefined && y !== undefined ? `${x}|${y}` : 'brak danych';
+    }
+
+    function commandVillageName(command, prefix) {
+        const village = commandVillage(command, prefix);
+        return village?.name || command?.[`${prefix}_village_name`] || 'Nieznana wioska';
+    }
+
+    function sendDiscordAttack(command) {
+        const attacker = command?.originCharacter?.name || command?.origin_character_name || 'Nieznany gracz';
+        const target = `${commandVillageName(command, 'target')} (${commandCoords(command, 'target')})`;
+        const origin = `${commandVillageName(command, 'origin')} (${commandCoords(command, 'origin')})`;
+        const seconds = Number(command?.time_completed);
+        const arrival = Number.isFinite(seconds) && seconds > 0
+            ? new Date(seconds * 1000).toLocaleString('pl-PL') : 'Nieznany czas';
+        sendDiscordPayload({
+            username: 'Peepeedef',
+            allowed_mentions: { parse: [] },
+            embeds: [{
+                title: 'NADCHODZĄCY ATAK',
+                color: 15158332,
+                fields: [
+                    { name: 'Atakujący', value: String(attacker).slice(0, 256), inline: true },
+                    { name: 'Cel', value: target.slice(0, 256), inline: true },
+                    { name: 'Źródło', value: origin.slice(0, 256), inline: true },
+                    { name: 'Dotarcie', value: arrival, inline: true }
+                ],
+                footer: { text: `Peepeedef • ${gameWindow.location?.hostname || 'Tribal Wars 2'}` },
+                timestamp: new Date().toISOString()
+            }]
+        });
+    }
+
+    function pollDiscordIncoming(baseline = false) {
+        if (!state.settings.discordEnabled || !isValidDiscordWebhook(state.settings.discordWebhookUrl) || state.discordPollInProgress) return;
+        const services = state.services || resolveGameServices();
+        const character = services?.modelDataService?.getSelectedCharacter?.();
+        const incoming = character?.getGlobalInfo?.()?.getCommandListModel?.()?.getIncomingCommands?.();
+        const socket = services?.socketService;
+        const route = services?.routeProvider?.OVERVIEW_GET_INCOMING;
+        if (!socket || !route || !Array.isArray(incoming)) return;
+
+        state.discordPollInProgress = true;
+        try {
+            socket.emit(route, {
+                count: Math.max(25, incoming.length),
+                offset: 0,
+                sorting: 'time_completed',
+                reverse: 0,
+                groups: [],
+                command_types: ['attack'],
+                villages: []
+            }, (data) => {
+                state.discordPollInProgress = false;
+                const commands = Array.isArray(data?.commands) ? data.commands : [];
+                const ids = getDiscordSeenIds();
+                const seen = new Set(ids);
+                const fresh = [];
+                for (const command of commands) {
+                    if (command?.command_type && command.command_type !== 'attack') continue;
+                    const id = command?.command_id ?? command?.id;
+                    if (id === undefined || id === null || seen.has(String(id))) continue;
+                    seen.add(String(id));
+                    fresh.push({ id: String(id), command });
+                }
+                if (!state.discordBaselineReady || baseline) {
+                    saveDiscordSeenIds([...ids, ...fresh.map(item => item.id)]);
+                    state.discordBaselineReady = true;
+                    return;
+                }
+                if (fresh.length) saveDiscordSeenIds([...ids, ...fresh.map(item => item.id)]);
+                for (const item of fresh) {
+                    try { services.overviewService?.formatCommand?.(item.command); } catch (e) { }
+                    sendDiscordAttack(item.command);
+                }
+            });
+        } catch (e) {
+            state.discordPollInProgress = false;
+        }
+    }
+
+    function startDiscordMonitor() {
+        if (state.discordMonitorTimer) clearInterval(state.discordMonitorTimer);
+        state.discordBaselineReady = false;
+        if (!state.settings.discordEnabled) return;
+        pollDiscordIncoming(true);
+        state.discordMonitorTimer = setInterval(() => pollDiscordIncoming(false), 20000);
+    }
+
+    function renderDiscordPanel() {
+        const panel = state.ui.panels.discord;
+        if (!panel) return;
+        panel.innerHTML = `
+            <div class="tw2-def-section">
+                <div class="tw2-def-section-title">Powiadomienia o atakach na Discord</div>
+                <div class="tw2-def-muted" style="margin-bottom:10px;">Wklej adres webhooka utworzonego przez administratora serwera Discord. Peepeedef będzie sprawdzał nadchodzące rozkazy i wysyłał nowe ataki na kanał przypisany do webhooka.</div>
+                <div class="tw2-def-field" style="align-items:flex-start;">
+                    <span style="min-width:120px;">Adres webhooka:</span>
+                    <input type="password" autocomplete="off" spellcheck="false" class="tw2-def-input" id="tw2-def-discord-webhook" style="flex:1;min-width:220px;" value="${escapeHtml(state.settings.discordWebhookUrl || '')}" placeholder="https://discord.com/api/webhooks/...">
+                </div>
+                <label class="tw2-def-checkbox" style="margin-top:10px;">
+                    <input type="checkbox" id="tw2-def-discord-enabled" ${state.settings.discordEnabled ? 'checked' : ''}>
+                    <span>Włącz powiadomienia o nowych atakach</span>
+                </label>
+                <div class="tw2-def-toolbar" style="margin-top:12px;">
+                    <button type="button" class="tw2-def-btn tw2-def-btn-green" id="tw2-def-discord-save">Zapisz ustawienia</button>
+                    <button type="button" class="tw2-def-btn" id="tw2-def-discord-test">Wyślij test</button>
+                    <span id="tw2-def-discord-status" class="tw2-def-muted"></span>
+                </div>
+            </div>
+            <div class="tw2-def-section">
+                <div class="tw2-def-section-title">Ważne informacje</div>
+                <ul>
+                    <li>Powiadomienia działają, gdy Tribal Wars 2 jest otwarte, a Peepeedef działa w przeglądarce.</li>
+                    <li>Po włączeniu monitorowania aktualnie istniejące ataki są zapamiętywane bez wysyłania zaległych wiadomości. Powiadomienia dotyczą nowych ataków.</li>
+                    <li>Webhook jest sekretnym adresem. Jest przechowywany lokalnie w przeglądarce; każda osoba, która go pozna, może wysyłać wiadomości na przypisany kanał. Nie udostępniaj go publicznie.</li>
+                    <li>Wyłączenie opcji zatrzymuje monitorowanie. Nie usuwa webhooka z ustawień.</li>
+                </ul>
+            </div>`;
+
+        const input = panel.querySelector('#tw2-def-discord-webhook');
+        const toggle = panel.querySelector('#tw2-def-discord-enabled');
+        const status = panel.querySelector('#tw2-def-discord-status');
+        panel.querySelector('#tw2-def-discord-save')?.addEventListener('click', () => {
+            const url = String(input?.value || '').trim();
+            if (url && !isValidDiscordWebhook(url)) {
+                if (status) status.textContent = 'Nieprawidłowy adres webhooka Discord.';
+                return;
+            }
+            state.settings.discordWebhookUrl = url;
+            state.settings.discordEnabled = Boolean(toggle?.checked && url);
+            saveSettings();
+            startDiscordMonitor();
+            if (status) status.textContent = state.settings.discordEnabled ? 'Zapisano. Monitorowanie aktywne.' : 'Zapisano. Monitorowanie wyłączone.';
+        });
+        panel.querySelector('#tw2-def-discord-test')?.addEventListener('click', () => {
+            const url = String(input?.value || '').trim();
+            if (!isValidDiscordWebhook(url)) {
+                if (status) status.textContent = 'Najpierw wklej prawidłowy adres webhooka.';
+                return;
+            }
+            state.settings.discordWebhookUrl = url;
+            saveSettings();
+            if (status) status.textContent = 'Wysyłanie testu…';
+            sendDiscordPayload({
+                username: 'Peepeedef',
+                allowed_mentions: { parse: [] },
+                embeds: [{
+                    title: 'Test połączenia Peepeedef',
+                    description: 'Połączenie z kanałem Discord działa poprawnie.',
+                    color: 5763719,
+                    timestamp: new Date().toISOString()
+                }]
+            }, (ok, message) => { if (status) status.textContent = message; });
+        });
+    }
+
     function bindGameEvents(services) {
         if (!services || !services.$rootScope || state.eventsBound) return;
         state.eventsBound = true;
@@ -2034,10 +2260,10 @@
         };
 
         for (const ev of eventsToWatch) {
-            try {
-                services.$rootScope.$on(ev, scheduleRefresh);
-            } catch (e) {
-            }
+            try { services.$rootScope.$on(ev, scheduleRefresh); } catch (e) { }
+        }
+        if (etp.COMMAND_INCOMING) {
+            try { services.$rootScope.$on(etp.COMMAND_INCOMING, () => setTimeout(() => pollDiscordIncoming(false), 900)); } catch (e) { }
         }
     }
 
@@ -2101,6 +2327,7 @@
                     initialized = true;
                     buildInterface();
                     runScan(true);
+                    startDiscordMonitor();
                     clearInterval(initTimer);
                     return;
                 }
