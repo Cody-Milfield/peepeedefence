@@ -16,7 +16,7 @@
 /*!
  * Peepeedefence v1.6.10
  * Mon, 07 Dec 2026 18:40 Cet
- * Developed by Alternate
+ * Developed by Cody Milfield
  *
  * This work is free. You can redistribute it and/or modify it under the
  * terms of the Do What The Fuck You Want To Public License, Version 2,
