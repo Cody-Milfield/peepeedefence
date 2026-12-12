@@ -1229,6 +1229,11 @@
                 background: #171410;
             }
 
+            .tw2-def-author-avatar-empty {
+                border-style: dashed;
+                background: rgba(255, 255, 255, 0.025);
+            }
+
             @media (max-width: 560px) {
                 .tw2-def-author-list {
                     grid-template-columns: minmax(0, 1fr);
@@ -1655,31 +1660,31 @@
             </div>
             <div class="tw2-def-author-list">
                 <div class="tw2-def-author-card">
-                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/8ea46a0c63fba6820b178402b3bcb101d027634e/Cody_Milfield_Noirhacker_avatar.png" alt="Cody Milfield" loading="lazy" decoding="async">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/Cody_Milfield_Noirhacker_avatar.png" alt="Cody Milfield" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Autor</div><div class="tw2-def-author-name">Cody Milfield</div></div>
                 </div>
                 <div class="tw2-def-author-card">
-                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/8ea46a0c63fba6820b178402b3bcb101d027634e/patodevelopano.png" alt="Patodewelopa" loading="lazy" decoding="async">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/patodevelopano.png" alt="Patodewelopa" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Kodziarz</div><div class="tw2-def-author-name">Patodewelopa</div></div>
                 </div>
                 <div class="tw2-def-author-card">
-                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/8ea46a0c63fba6820b178402b3bcb101d027634e/jamnikniskopodlogowy.png" alt="Jamnik NISKOpodłogowy" loading="lazy" decoding="async">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/jamnikniskopodlogowy.png" alt="Jamnik NISKOpodłogowy" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Korektor</div><div class="tw2-def-author-name">Jamnik NISKOpodłogowy</div></div>
                 </div>
                 <div class="tw2-def-author-card">
-                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/73de9d4a430c1ce455bafa7f31230d9bf2e36cfe/avatar.png" alt="Alternate" loading="lazy" decoding="async">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/avatar.png" alt="Alternate" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Pomysłodawca</div><div class="tw2-def-author-name">Alternate</div></div>
                 </div>
                 <div class="tw2-def-author-card">
-                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/73de9d4a430c1ce455bafa7f31230d9bf2e36cfe/pepgustaviola.png" alt="Pep Gustaviola" loading="lazy" decoding="async">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/pepgustaviola.png" alt="Pep Gustaviola" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Patron Mentalny</div><div class="tw2-def-author-name">Pep Gustaviola</div></div>
                 </div>
                 <div class="tw2-def-author-card">
-                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/73de9d4a430c1ce455bafa7f31230d9bf2e36cfe/proudski.png" alt="Dawajcynk" loading="lazy" decoding="async">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/proudski.png" alt="Dawajcynk" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Patron Taktyczno-Dydaktyczny</div><div class="tw2-def-author-name">Dawajcynk</div></div>
                 </div>
                 <div class="tw2-def-author-card">
-                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/bfd058f455bb7f603eea57b11ec3a04b3db7fdde/jarkret.png" alt="Jaroslav Krtek" loading="lazy" decoding="async">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/jarkret.png" alt="Jaroslav Krtek" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Patron Krytyczno-Kretyczny</div><div class="tw2-def-author-name">Jaroslav Krtek</div></div>
                 </div>
                 <div class="tw2-def-author-card">
