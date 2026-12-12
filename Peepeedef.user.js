@@ -1697,7 +1697,6 @@
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Starszy Specjalista Sztabowy</div><div class="tw2-def-author-name">Geppetto el Gipito</div></div>
                 </div>
                 <div class="tw2-def-author-card">
-                    <div class="tw2-def-author-avatar tw2-def-author-avatar-empty" aria-hidden="true"></div>
                     <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/wolnyetat.jpg" alt="Wolny Farmer" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Koordynator Sekcji Jebania</div><div class="tw2-def-author-name">Wolny Farmer</div></div>
                 </div>
