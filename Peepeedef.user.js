@@ -1220,9 +1220,9 @@
 
             .tw2-def-author-avatar {
                 display: block;
-                flex: 0 0 80px;
-                width: 80px;
-                height: 80px;
+                flex: 0 0 96px;
+                width: 96px;
+                height: 96px;
                 object-fit: cover;
                 object-position: center;
                 border: 1px solid #9c7c44;
