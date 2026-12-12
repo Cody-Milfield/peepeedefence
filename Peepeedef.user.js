@@ -2,7 +2,7 @@
 // @name         peepeedef
 // @description  Showing how much ready to send defence army ye have in yer villages to help other tribal members
 // @namespace    tw2-peepeedef
-// @version      1.7.1
+// @version      1.7.2
 // @match        https://*.tribalwars2.com/game.php*
 // @match        https://*.tribalwars2.com/*
 // @run-at       document-start
@@ -13,11 +13,12 @@
 // @supportURL   https://github.com/Cody-Milfield/peepeedefence/issues
 // @updateURL    https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/Peepeedef.user.js
 // @downloadURL  https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/Peepeedef.user.js
+// @icon         https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/peepeedef.jpeg
 // ==/UserScript==
 
 /*!
- * Peepeedefence v1.7.1
- * Sat, 12 Dec 2026 00:00 Cet
+ * Peepeedefence v1.7.2
+ * Sat, 12 Dec 2026 13:11 Cet
  * Developed by Alternate
  *
  * This work is free. You can redistribute it and/or modify it under the
@@ -39,7 +40,7 @@
     const ACTIVE_TAB_KEY = 'tw2_defowiec_active_tab_v2';
     const WINDOW_POSITION_KEY = 'tw2_defowiec_window_position_v1';
 
-    const PEEPEEDEFOWIEC_ICON_URL = 'https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/71e8d32aeb0e876300d41b7d48460855535a1ae1/peepeedefence.png';
+    const PEEPEEDEFOWIEC_ICON_URL = 'https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/peepeedef.jpeg';
 
     const DEF_UNITS = [
         { key: 'spear', label: 'Pikinier', short: 'Pik', provisions: 1, buildSeconds: 90, group: 'infantry', icon: 'icon-unit-spear' },
@@ -916,7 +917,7 @@
                 inset: 0;
                 z-index: 0;
                 pointer-events: none;
-                background-image: url("https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/71e8d32aeb0e876300d41b7d48460855535a1ae1/peepeedefence.png");
+                background-image: url("https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/peepeedef.jpeg");
                 background-repeat: no-repeat;
                 background-position: center center;
                 background-size: min(68%, 520px) auto;
