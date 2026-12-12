@@ -14,15 +14,14 @@ This project contains the Peepeedef userscript for Tribal Wars 2. It gathers and
 
 The installed script uses the stable `Peepeedef.user.js` address for update checks and downloads. New releases should update this file and increase the `@version` value in its userscript metadata.
 
-## Source files
+## Repository structure
 
 - `Peepeedef.user.js` — stable installation and update endpoint.
-- `Peepeedef_1.7.0.js` — versioned source snapshot (Discord attack notifications).
-- `Peepeedef_1.7.0.txt` — readable text copy.
-- `Peepeedef_1.6.10.js` and `.txt` — previous release source.
+- `images/` — project image assets.
+- `archive_release/` — archived versioned source files from releases 1.6.10 and 1.7.0.
+- `discord-coordinator-bot/` — Discord coordinator bot.
 
 The script is informational: it reads game data and displays statistics; it does not issue game commands or automate gameplay.
-
 
 ## Version 1.7.0 — Discord DEF
 
