@@ -2,7 +2,7 @@
 // @name         peepeedef
 // @description  Showing how much ready to send defence army ye have in yer villages to help other tribal members
 // @namespace    tw2-peepeedef
-// @version      1.7.0
+// @version      1.7.1
 // @match        https://*.tribalwars2.com/game.php*
 // @match        https://*.tribalwars2.com/*
 // @run-at       document-start
@@ -16,8 +16,8 @@
 // ==/UserScript==
 
 /*!
- * Peepeedefence v1.7.0
- * Mon, 07 Dec 2026 18:40 Cet
+ * Peepeedefence v1.7.1
+ * Sat, 12 Dec 2026 00:00 Cet
  * Developed by Alternate
  *
  * This work is free. You can redistribute it and/or modify it under the
@@ -1219,9 +1219,9 @@
 
             .tw2-def-author-avatar {
                 display: block;
-                flex: 0 0 64px;
-                width: 64px;
-                height: 64px;
+                flex: 0 0 80px;
+                width: 80px;
+                height: 80px;
                 object-fit: cover;
                 object-position: center;
                 border: 1px solid #9c7c44;
@@ -1681,6 +1681,18 @@
                 <div class="tw2-def-author-card">
                     <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/bfd058f455bb7f603eea57b11ec3a04b3db7fdde/jarkret.png" alt="Jaroslav Krtek" loading="lazy" decoding="async">
                     <div class="tw2-def-author-info"><div class="tw2-def-author-role">Patron Krytyczno-Kretyczny</div><div class="tw2-def-author-name">Jaroslav Krtek</div></div>
+                </div>
+                <div class="tw2-def-author-card">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/The_Coryntian.jpg" alt="Coryntian Daweajański" loading="lazy" decoding="async">
+                    <div class="tw2-def-author-info"><div class="tw2-def-author-role">Fundator-Filantrop</div><div class="tw2-def-author-name">Coryntian Daweajański</div></div>
+                </div>
+                <div class="tw2-def-author-card">
+                    <img class="tw2-def-author-avatar" src="https://raw.githubusercontent.com/Cody-Milfield/peepeedefence/main/images/geppetto.jpg" alt="Geppetto el Gipito" loading="lazy" decoding="async">
+                    <div class="tw2-def-author-info"><div class="tw2-def-author-role">Starszy Specjalista Sztabowy</div><div class="tw2-def-author-name">Geppetto el Gipito</div></div>
+                </div>
+                <div class="tw2-def-author-card">
+                    <div class="tw2-def-author-avatar tw2-def-author-avatar-empty" aria-hidden="true"></div>
+                    <div class="tw2-def-author-info"><div class="tw2-def-author-role">Koordynator Sekcji Jebania</div><div class="tw2-def-author-name">Wolny Etat</div></div>
                 </div>
             </div>
         `;
